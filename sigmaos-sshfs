@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# sigmaos-sshfs — SSH filesystem mount helper for SigmaOS.
+# Mount/unmount/list sshfs(1) filesystems with stable mountpoints.
+# Inspired by sshfs(1), GNOME Files "Connect to Server", and rclone mount.
+#
+# Commands:
+#   sigmaos-sshfs mount USER@HOST [PATH] [MOUNTPOINT]
+#   sigmaos-sshfs umount [MOUNTPOINT]    Unmount (default: last mount)
+#   sigmaos-sshfs list                   Active sshfs mounts
+#   -h, --help                           Show this help
+#
+# Defaults: PATH=/home/USER, MOUNTPOINT=~/mnt/HOST (or SIGMAOS_MNT_ROOT).
+# Exit code: 0 ok, 1 usage, 2 sshfs missing.
+
+set -u
+PROG="sigmaos-sshfs"
+SSHFS="${SIGMAOS_SSHFS:-sshfs}"
+FUSE_UNMOUNT="${SIGMAOS_FUSE_UNMOUNT:-fusermount3}"
+MNT_ROOT="${SIGMAOS_MNT_ROOT:-$HOME/mnt}"
+STATE_FILE="$HOME/.local/state/sigmaos-sshfs-mounts"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  mount USER@HOST [PATH] [MOUNTPOINT]
+                        Mount remote PATH (default: remote home) at MOUNTPOINT
+                        (default: $MNT_ROOT/HOST)
+  umount [MOUNTPOINT]  Unmount (default: most recent mount)
+  list                 Show active sshfs mounts
+  -h, --help           Show this help
+EOF
+}
+
+have_sshfs() {
+    command -v "$SSHFS" >/dev/null 2>&1 || {
+        echo "$PROG: sshfs not installed (sudo pacman -S sshfs)" >&2; return 2; }
+}
+
+cmd_mount() {
+    have_sshfs || return 2
+    local dest="${1:-}" rpath="${2:-}" mp="${3:-}"
+    [[ -n "$dest" ]] || { echo "Usage: $PROG mount USER@HOST [PATH] [MOUNTPOINT]" >&2; return 1; }
+    local host="${dest##*@}"
+    [[ -z "$rpath" ]] && rpath="/home/${dest%%@*}"
+    [[ -z "$mp" ]] && mp="$MNT_ROOT/$host"
+    mkdir -p "$mp"
+    echo "$PROG: mounting $dest:$rpath -> $mp"
+    "$SSHFS" -o reconnect,ServerAliveInterval=15,ServerAliveCountMax=3,idmap=user \
+        "$dest:$rpath" "$mp" || { echo "$PROG: mount failed" >&2; return 1; }
+    mkdir -p "$(dirname "$STATE_FILE")"
+    echo "$mp|$dest:$rpath" >> "$STATE_FILE"
+    echo "mounted: $mp"
+}
+
+cmd_umount() {
+    local mp="${1:-}"
+    if [[ -z "$mp" && -f "$STATE_FILE" ]]; then
+        mp=$(tail -1 "$STATE_FILE" | cut -d'|' -f1)
+    fi
+    [[ -n "$mp" && -d "$mp" ]] || { echo "$PROG: nothing to unmount" >&2; return 1; }
+    if command -v "$FUSE_UNMOUNT" >/dev/null 2>&1; then
+        "$FUSE_UNMOUNT" -u "$mp"
+    else
+        fusermount -u "$mp" 2>/dev/null || umount "$mp"
+    fi && {
+        grep -v "^$mp|" "$STATE_FILE" > "$STATE_FILE.tmp" 2>/dev/null && mv "$STATE_FILE.tmp" "$STATE_FILE"
+        echo "unmounted: $mp"
+    }
+}
+
+cmd_list() {
+    echo "== sshfs mounts =="
+    findmnt -t fuse.sshfs 2>/dev/null || mount | grep -i sshfs || echo "  (none)"
+    [[ -f "$STATE_FILE" ]] && { echo; echo "== recorded =="; cat "$STATE_FILE"; }
+}
+
+case "${1:-list}" in
+    mount)  shift; cmd_mount "$@" ;;
+    umount|unmount) shift; cmd_umount "$@" ;;
+    list)   cmd_list ;;
+    -h|--help|help) usage; exit 0 ;;
+    "")     cmd_list ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
