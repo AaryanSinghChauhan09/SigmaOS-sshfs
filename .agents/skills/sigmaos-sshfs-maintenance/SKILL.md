@@ -1,6 +1,6 @@
 ---
 name: sigmaos-sshfs-maintenance
-description: Maintain SigmaOS-sshfs (sigmaos): SSH filesystem mount helper — mount/umount/list with state.
+description: "Maintain SigmaOS-sshfs (sigmaos): SSH filesystem mount helper — mount/umount/list with state."
 ---
 
 # SigmaOS-sshfs Maintenance & Parity Skill
