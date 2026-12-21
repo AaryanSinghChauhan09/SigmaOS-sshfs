@@ -1,12 +1,11 @@
 # Changelog
 
-All notable changes to `SigmaOS-sshfs` are documented in this file.
-
-The format is based on Keep a Changelog, and this project adheres to
-Semantic Versioning for its component contract.
-
-## [Unreleased]
+## Unreleased
 
 ### Added
 
-- Initial SigmaOS component implementation: SSH filesystem mount helper — mount/umount/list with state.
+- initial sshfs component (2026-12-06, `1f12b53`)
+
+### Changed
+
+- tools-sigmaos.sh: replace stub with working interconnect tool (2026-12-08, `e0415a6`)
