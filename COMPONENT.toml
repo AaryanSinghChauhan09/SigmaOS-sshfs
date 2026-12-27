@@ -10,7 +10,7 @@ format = "bash"
 id = "sigmaos-sshfs"
 language = "shell"
 license = "GPL-3.0-or-later"
-description = "SSH filesystem mount helper — mount/umount/list with state."
+description = "sshfs mount helper: validated destinations, collision checks, /proc/mounts listing, status"
 
 [component.metadata]
 category = "sigmaos"
@@ -23,5 +23,5 @@ depends_on = []
 
 [maturity]
 status = "Stable"
-test_evidence = "bash -n clean"
+test_evidence = "bash -n clean; verified via sshfs/fusermount stubs + fixture mounts"
 next_milestone = ""

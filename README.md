@@ -21,7 +21,7 @@ Exit code: 0 ok, 1 usage, 2 sshfs missing.
 
 ## Test evidence
 
-bash -n clean
+bash -n clean; verified via sshfs+fusermount stubs (mount/list/status/umount paths)
 
 ## Quick start
 
