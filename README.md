@@ -1,8 +1,8 @@
 # SigmaOS-sshfs
 
-- **Description:** SSH filesystem mount helper — mount/umount/list with state.
+- **Description:** sshfs mount helper: validated destinations, collision checks, /proc/mounts listing, status
 - **Kind:** system_tool
-- **Language:** Shell · **Maturity:** Stable
+- **Language:** shell · **Maturity:** Stable
 - **Implementation:** shell tool(s): `sigmaos-sshfs`
 - **Tests:** `tests/` present
 - **Provides:** `filesystem`
@@ -10,18 +10,21 @@
 ## CLI
 
 ```
-sigmaos-sshfs mount USER@HOST [PATH] [MOUNTPOINT]
-  sigmaos-sshfs umount [MOUNTPOINT]    Unmount (default: last mount)
-  sigmaos-sshfs list                   Active sshfs mounts
-  -h, --help                           Show this help
+Usage: $PROG <command> [args]
 
-Defaults: PATH=/home/USER, MOUNTPOINT=~/mnt/HOST (or SIGMAOS_MNT_ROOT).
-Exit code: 0 ok, 1 usage, 2 sshfs missing.
+  mount USER@HOST [PATH] [MOUNTPOINT] [--force]
+                        Mount remote PATH (default: remote home) at MOUNTPOINT
+                        (default: $MNT_ROOT/HOST). Refuses to mount over a
+                        non-empty dir unless --force.
+  umount [MOUNTPOINT]  Unmount (default: most recent mount)
+  list                 Show active sshfs mounts (/proc/mounts + state)
+  status MOUNTPOINT    Detail for one mount
+  -h, --help           Show this help
 ```
 
 ## Test evidence
 
-bash -n clean; verified via sshfs+fusermount stubs (mount/list/status/umount paths)
+bash -n clean; verified via sshfs/fusermount stubs + fixture mounts
 
 ## Quick start
 
