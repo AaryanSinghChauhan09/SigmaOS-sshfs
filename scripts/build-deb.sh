@@ -71,7 +71,7 @@ Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
 Description: sshfs mount helper: validated destinations, /proc/mounts
- sshfs mount helper: validated destinations, /proc/mounts
+ SigmaOS component: sshfs mount helper: validated destinations, /proc/mounts
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
