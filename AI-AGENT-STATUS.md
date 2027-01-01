@@ -7,11 +7,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-sshfs
-- **Description:** SSH filesystem mount helper — mount/umount/list with state.
+- **Description:** sshfs mount helper: validated destinations, collision checks, /proc/mounts listing, status
 - **Implementation:** 2 shell script(s), ~111 LOC + shell tool(s): `sigmaos-sshfs`
 - **Language:** shell · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** skills: add Kali Linux benchmarks to parity skill (2026-12-24)
+- **Last commit:** docs(wiki): add _Sidebar.md navigation generated from wiki pages (2027-01-01)
 - **Working tree:** clean
 
 ## Connection status
@@ -26,7 +26,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## What's next
 
 - **Declared maturity:** `Stable`
-- **Test evidence:** bash -n clean
+- **Test evidence:** bash -n clean; verified via sshfs/fusermount stubs + fixture mounts
 - Regression-watch: keep parity audits green, respond to fleet issues, and document behavior changes in `wiki/`.
 - Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
 
