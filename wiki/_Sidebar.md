@@ -1,6 +1,7 @@
 ## SigmaOS-sshfs
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-sshfs — Development Plan
 - [sshfs_Wiki](sshfs_Wiki.md) — SigmaOS-sshfs Component Wiki
 
 ## Fleet
